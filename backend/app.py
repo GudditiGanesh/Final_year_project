@@ -1,0 +1,44 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+import config
+from database.mysql import init_db
+from routes import patient, upload, prediction, report
+
+app = FastAPI(
+    title="Fertility Assessment AI API",
+    description="Clinical + imaging fertility prediction with explainable AI (SHAP/LIME/Grad-CAM).",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.FRONTEND_ORIGINS,
+    # Dev-friendly: accept any http(s) origin on any port/host so it
+    # doesn't matter whether Vite is opened via localhost, 127.0.0.1,
+    # or its printed "Network" IP. Tighten this before deploying publicly.
+    allow_origin_regex=r"https?://.*",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(patient.router)
+app.include_router(upload.router)
+app.include_router(prediction.router)
+app.include_router(report.router)
+
+
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
+
+@app.get("/")
+def root():
+    return {"status": "ok", "service": "Fertility Assessment AI API"}
+
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "healthy"}
