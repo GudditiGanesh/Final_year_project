@@ -13,11 +13,9 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=config.FRONTEND_ORIGINS,
-    # Dev-friendly: accept any http(s) origin on any port/host so it
-    # doesn't matter whether Vite is opened via localhost, 127.0.0.1,
-    # or its printed "Network" IP. Tighten this before deploying publicly.
-    allow_origin_regex=r"https?://.*",
+    allow_origins=[
+        "https://final-year-project-indol-ten.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
