@@ -21,6 +21,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def add_cors_on_errors(request, call_next):
+    response = await call_next(request)
+    response.headers["Access-Control-Allow-Origin"] = "https://final-year-project-indol-ten.vercel.app"
+    response.headers["Access-Control-Allow-Credentials"] = "true"
+    return response
+
+
 app.include_router(patient.router)
 app.include_router(upload.router)
 app.include_router(prediction.router)
